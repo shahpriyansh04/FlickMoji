@@ -2,13 +2,13 @@
 
 ## Project Structure & Module Organization
 
-FlickMoji is a SwiftUI Apple Watch app with a minimal starter interface.
+FlickMoji is a SwiftUI Apple Watch gesture picker with a paired iPhone notification controller.
 - `FlickMoji Watch App/ContentView.swift` defines the main screen and its SwiftUI preview.
 - `FlickMoji Watch App/FlickMojiApp.swift` contains the `@main` app entry point.
-- `FlickMoji Watch App/Assets.xcassets/` stores app icons, accent colors, and future image assets.
-- `FlickMoji.xcodeproj/` contains the watch app and iOS wrapper targets, build settings, and workspace metadata.
+- `FlickMoji Watch App/Assets.xcassets/` stores app icons, accent colors, and the app mark.
+- `FlickMoji.xcodeproj/` contains the watch app and iOS companion targets, build settings, and workspace metadata.
 
-Keep new views and supporting Swift files in the watch app directory. Group related features into subdirectories as the app grows.
+Keep platform-specific code in the corresponding app directory. Shared models, connectivity, and styling live in `Shared/`.
 
 ## Build and Development Commands
 
@@ -30,6 +30,6 @@ Testing is not required for this project. Do not add or run automated tests unle
 
 ## Commit & Pull Request Guidelines
 
-Git history currently contains only `Initial Commit`, so no established commit convention exists. Write concise, imperative subjects, such as `Add emoji selection view`. Keep each commit focused.
+Write concise, imperative subjects, such as `Add emoji selection view`. Keep each commit focused.
 
 Pull requests should explain the change and link relevant issues. Include simulator screenshots for UI changes when available. Test results and manual verification are not required. Avoid unrelated Xcode user-state changes and never commit signing credentials or secrets.

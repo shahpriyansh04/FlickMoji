@@ -14,11 +14,6 @@ enum NavigationGesture: String {
     }
 }
 
-struct EmojiChoice {
-    let symbol: String
-    let name: String
-}
-
 struct EmojiCategory {
     let name: String
     let symbol: String
@@ -58,34 +53,6 @@ struct EmojiCategory {
     ]
 }
 
-/// Scripted presentation scenarios, not predictions from a trained model.
-struct MessageScenario {
-    let title: String
-    let message: String
-    let suggestions: [EmojiChoice]
-
-    static let examples: [MessageScenario] = [
-        MessageScenario(title: "Celebration", message: "Congratulations on your new job!", suggestions: [
-            EmojiChoice(symbol: "🎉", name: "Celebration"),
-            EmojiChoice(symbol: "👏", name: "Applause"),
-            EmojiChoice(symbol: "🥳", name: "Party face"),
-            EmojiChoice(symbol: "❤️", name: "Heart")
-        ]),
-        MessageScenario(title: "Lunch plans", message: "Want to grab pizza for lunch?", suggestions: [
-            EmojiChoice(symbol: "🍕", name: "Pizza"),
-            EmojiChoice(symbol: "😋", name: "Yum"),
-            EmojiChoice(symbol: "👍", name: "Thumbs up"),
-            EmojiChoice(symbol: "🍔", name: "Burger")
-        ]),
-        MessageScenario(title: "Affection", message: "I miss you. Can't wait to see you!", suggestions: [
-            EmojiChoice(symbol: "❤️", name: "Heart"),
-            EmojiChoice(symbol: "🥰", name: "Loved"),
-            EmojiChoice(symbol: "🤗", name: "Hug"),
-            EmojiChoice(symbol: "😘", name: "Kiss")
-        ])
-    ]
-}
-
 @MainActor
 @Observable
 final class GestureNavigationModel {
@@ -106,24 +73,38 @@ final class GestureNavigationModel {
         [EmojiCategory(name: "Suggested replies", symbol: "💬", emojis: scenario.suggestions)] + EmojiCategory.all
     }
     var category: EmojiCategory { categories[categoryIndex] }
-    var emoji: EmojiChoice { category.emojis[emojiIndex] }
+    var isAllEmojisOption: Bool {
+        categoryIndex == 0 && emojiIndex == category.emojis.count
+    }
+    var browseCount: Int { category.emojis.count + (categoryIndex == 0 ? 1 : 0) }
+    var emoji: EmojiChoice {
+        isAllEmojisOption ? EmojiChoice(symbol: "▦", name: "All emojis") : category.emojis[emojiIndex]
+    }
     var title: String {
         switch stage {
-        case .messages: return "Sample message"
-        case .categories: return "Choose a category"
+        case .messages: return "Messages"
+        case .categories: return "Categories"
         case .emojis: return category.name
-        case .confirmation: return "Confirm selection?"
-        case .completed: return "Reply confirmed"
+        case .confirmation: return "Confirm reaction"
+        case .completed: return "Confirmed"
         }
     }
     var hint: String {
         switch stage {
-        case .messages: return "↑ previous · ↓ next example\nTwist for suggestions\nHold tilt to recalibrate"
+        case .messages: return "↑ previous · ↓ next example\nTwist for suggestions"
         case .categories: return "↑ previous · ↓ next\nTwist to open\nHold tilt for messages"
         case .emojis: return "↑ previous · ↓ next\nTwist to select\nHold tilt for all categories"
         case .confirmation: return "Twist again to confirm\n↓ to browse · Hold tilt to cancel"
         case .completed: return "↓ next message · Twist to browse\nHold tilt for categories"
         }
+    }
+
+    func openSuggestions(for index: Int) {
+        scenarioIndex = max(0, min(index, MessageScenario.examples.count - 1))
+        categoryIndex = 0
+        emojiIndex = 0
+        stage = .emojis
+        notice = nil
     }
 
     func receive(_ gesture: NavigationGesture) {
@@ -135,15 +116,22 @@ final class GestureNavigationModel {
             categoryIndex = 0
             emojiIndex = 0
             stage = .emojis
-        case (.messages, .back): return // The view uses this to reopen calibration.
+        case (.messages, .back): return
         case (.categories, .up), (.categories, .down):
             categoryIndex = wrapped(categoryIndex + (gesture == .up ? -1 : 1), count: categories.count)
             emojiIndex = 0
         case (.categories, .twist): stage = .emojis
         case (.categories, .back): stage = .messages
         case (.emojis, .up), (.emojis, .down):
-            emojiIndex = wrapped(emojiIndex + (gesture == .up ? -1 : 1), count: category.emojis.count)
-        case (.emojis, .twist): stage = .confirmation
+            emojiIndex = wrapped(emojiIndex + (gesture == .up ? -1 : 1), count: browseCount)
+        case (.emojis, .twist):
+            if isAllEmojisOption {
+                categoryIndex = 1
+                emojiIndex = 0
+                stage = .categories
+            } else {
+                stage = .confirmation
+            }
         case (.emojis, .back): stage = .categories
         case (.confirmation, .twist):
             stage = .completed

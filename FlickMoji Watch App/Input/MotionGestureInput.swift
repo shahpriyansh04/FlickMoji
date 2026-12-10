@@ -10,6 +10,7 @@ final class MotionGestureInput {
     private(set) var status = "Hold your watch face up and still"
     private(set) var isRunning = false
     private(set) var hasNeutralPose = false
+    private(set) var isReady = false
     private(set) var lastDetected = "None yet"
     private(set) var diagnostic = "Waiting for sensors"
     private(set) var tiltProgress = 0.0
@@ -21,9 +22,33 @@ final class MotionGestureInput {
     @ObservationIgnored private var lastArrival = 0.0
     @ObservationIgnored private var lastDisplayTime = -Double.infinity
 
-    func recalibrate() {
+    var hasCalibration: Bool { detector.hasCalibration }
+
+    var pickerStatus: String? {
+        if status.contains("unavailable") || status.contains("interrupted") || status.contains("No motion") {
+            return status
+        }
+        if !isRunning { return "Paused" }
+        if !hasNeutralPose { return "Hold still" }
+        if status == "Return flat briefly" { return "Return to start" }
+        if lastIssue != nil { return "Try again" }
+        return nil
+    }
+
+    func saveCalibration() {
+        detector.saveCalibration()
+    }
+
+    func restoreSavedCalibration() {
+        // A view can be created before calibration finishes in another scene.
         detector = NavigationGestureDetector()
+    }
+
+    func recalibrate() {
+        // Preserve the saved profile if the user leaves retraining unfinished.
+        detector = NavigationGestureDetector(loadSavedCalibration: false)
         hasNeutralPose = false
+        isReady = false
         tiltProgress = 0
         lastDetected = "None yet"
         rejectionCount = 0
@@ -38,7 +63,12 @@ final class MotionGestureInput {
     }
 
     func run(receive: @escaping @MainActor (NavigationGesture) -> Void) async {
-        guard !isRunning else { return }
+        // A rapid scene transition may start a task before the cancelled one
+        // has stopped its stream. Wait for cleanup instead of dropping the restart.
+        while isRunning {
+            do { try await Task.sleep(for: .milliseconds(20)) } catch { return }
+        }
+        guard !Task.isCancelled else { return }
         guard manager.isDeviceMotionAvailable else {
             status = "Motion unavailable. Live input requires a physical watch."
             return
@@ -47,6 +77,8 @@ final class MotionGestureInput {
         lastArrival = ProcessInfo.processInfo.systemUptime
         lastDisplayTime = -.infinity
         detector.resetPose()
+        hasNeutralPose = false
+        isReady = false
         // Callback delivery avoids losing short peaks between polling reads.
         manager.deviceMotionUpdateInterval = 1.0 / 100.0
         manager.startDeviceMotionUpdates(to: .main) { [weak self] motion, error in
@@ -60,6 +92,7 @@ final class MotionGestureInput {
                 guard let motion else { return }
                 self.lastArrival = ProcessInfo.processInfo.systemUptime
                 let gesture = self.detector.process(motion)
+                if self.isReady != self.detector.isReady { self.isReady = self.detector.isReady }
                 if self.status != self.detector.status { self.status = self.detector.status }
                 if self.hasNeutralPose != self.detector.hasNeutralPose {
                     self.hasNeutralPose = self.detector.hasNeutralPose
@@ -82,6 +115,7 @@ final class MotionGestureInput {
         defer {
             manager.stopDeviceMotionUpdates()
             isRunning = false
+            isReady = false
         }
         while !Task.isCancelled {
             if ProcessInfo.processInfo.systemUptime - lastArrival > 5 {
@@ -99,7 +133,7 @@ final class MotionGestureInput {
 }
 
 /// Study-informed onset gate; personalized directions and separate amplitudes.
-/// See GESTURE_RECOGNITION.md for sources and implementation-only parameters.
+/// See docs/GESTURE_RECOGNITION.md for sources and implementation-only parameters.
 private struct NavigationGestureDetector {
     var trainingTarget: NavigationGesture?
     private(set) var status = "Hold face up and still"
@@ -109,7 +143,20 @@ private struct NavigationGestureDetector {
     private(set) var recognitionMilliseconds = 0
     private(set) var lastIssue: String?
     var hasNeutralPose: Bool { neutral != nil }
-    private var profiles: [NavigationGesture: GestureProfile] = [:]
+    var isReady: Bool { armed && window == nil }
+    private var profiles: [NavigationGesture: GestureProfile]
+
+    init(loadSavedCalibration: Bool = true) {
+        profiles = loadSavedCalibration ? GestureCalibrationStore.load() : [:]
+    }
+    var hasCalibration: Bool {
+        [NavigationGesture.up, .down, .twist].allSatisfy { profiles[$0] != nil }
+    }
+
+    func saveCalibration() {
+        guard hasCalibration else { return }
+        GestureCalibrationStore.save(profiles)
+    }
     private var neutral: SIMD3<Double>?
     private var quietSince: TimeInterval?
     private var tiltSince: TimeInterval?
@@ -134,7 +181,10 @@ private struct NavigationGestureDetector {
         diagnostic = String(format: "Rate %.2f rad/s", speed)
 
         guard let neutral else {
-            if acceleration < 0.15, speed < 0.4, g.z < -0.65 {
+            // Training uses a consistent face-up pose. Once trained, accept
+            // the user's still viewing pose when opening a notification too.
+            let isViewingPose = hasCalibration ? g.z < 0.35 : g.z < -0.65
+            if acceleration < 0.15, speed < 0.4, isViewingPose {
                 if quietSince == nil { quietSince = time }
                 if time - (quietSince ?? time) >= 0.45 {
                     self.neutral = gravity
@@ -171,30 +221,38 @@ private struct NavigationGestureDetector {
             let elapsed = time - movement.start
             if trainingTarget == .back {
                 window = nil
-            } else if let target = trainingTarget {
-                // Learn two comfortable examples, including weaker down flicks.
-                if elapsed >= 0.16, movement.peakAngle >= 0.07,
-                   movement.peakRate >= (target == .twist ? 0.8 : onsetRate) {
-                    guard learn(movement, as: target) else {
-                        reject(at: time, message: "Movement overlaps another gesture. Retry with a distinct motion.")
-                        return nil
-                    }
-                    lastIssue = nil
-                    recognitionMilliseconds = Int(elapsed * 1_000)
-                    consume(at: time)
-                    return target
+                return nil
+            }
+            // A twist can begin with a small wrist bend. Do not classify that
+            // prefix as a flick, or learn it as the entire twist example.
+            guard movement.isComplete(at: time) else {
+                status = "Reading movement"
+                return nil
+            }
+            if let target = trainingTarget {
+                guard movement.peakAngle >= 0.07,
+                      movement.peakRate >= (target == .twist ? 0.8 : onsetRate) else {
+                    reject(at: time, message: "Too small — return flat and retry")
+                    return nil
                 }
-            } else if elapsed >= 0.10, let match = recognize(movement) {
+                guard learn(movement, as: target) else {
+                    reject(at: time, message: target == .twist
+                        ? "Roll your forearm with your wrist straight, then return flat."
+                        : "Keep your forearm steady and bend only your wrist, then return flat.")
+                    return nil
+                }
+                lastIssue = nil
+                recognitionMilliseconds = Int(elapsed * 1_000)
+                consume(at: time)
+                return target
+            }
+            if let match = recognize(movement) {
                 lastIssue = nil
                 recognitionMilliseconds = Int(elapsed * 1_000)
                 consume(at: time)
                 return match
             }
-            if elapsed >= 0.45 {
-                reject(at: time, message: "Too small or mixed — return flat and retry")
-            } else if window != nil {
-                status = "Reading movement"
-            }
+            reject(at: time, message: "Too small or mixed — return flat and retry")
             return nil
         }
 
@@ -265,13 +323,23 @@ private struct NavigationGestureDetector {
             let dot = simd_dot(direction, profile.direction)
             return (gesture, gesture == .twist ? abs(dot) : dot)
         }.sorted { $0.1 > $1.1 }
-        guard let best = scores.first, best.1 >= 0.83,
-              scores.count < 2 || best.1 - scores[1].1 >= 0.16,
+        guard let best = scores.first,
               let profile = profiles[best.0] else { return nil }
-        let minimumAngle = max(best.0 == .twist ? 0.11 : 0.065, min(0.30, profile.angle * 0.75))
-        // Twist needs a brisk onset to distinguish it from slow back/cancel tilt.
-        let minimumRate = max(best.0 == .twist ? 0.95 : 0.65, min(1.6, profile.peakRate * 0.60))
+        let isDown = best.0 == .down
+        guard best.1 >= (isDown ? 0.80 : 0.83),
+              scores.count < 2 || best.1 - scores[1].1 >= (isDown ? 0.12 : 0.16) else { return nil }
+        // A down stroke has less comfortable travel than the trained up stroke.
+        // Relax only its relative amplitude, not the global onset/noise gate.
+        let minimumAngle = max(best.0 == .twist ? 0.11 : 0.065,
+                               min(0.30, profile.angle * (isDown ? 0.60 : 0.75)))
+        let minimumRate = max(best.0 == .twist ? 0.95 : (isDown ? 0.55 : 0.65),
+                              min(1.6, profile.peakRate * (isDown ? 0.50 : 0.60)))
         guard movement.peakAngle >= minimumAngle, movement.peakRate >= minimumRate else { return nil }
+        // A brief spike is not a flick: require sustained movement along the
+        // selected direction. Twist keeps its existing recognition thresholds.
+        if best.0 != .twist {
+            guard movement.supportDuration(along: profile.direction, minimumRate: minimumRate) >= 0.05 else { return nil }
+        }
         return best.0
     }
 
@@ -302,15 +370,100 @@ private struct MovementWindow {
     var peakDisplacement = SIMD3<Double>(repeating: 0)
     var peakAngle = 0.0
     var peakRate = 0.0
+    private var samples: [(rotation: SIMD3<Double>, duration: TimeInterval)] = []
+    private var quietDuration = 0.0
+    private var returnDuration = 0.0
+
+    init(start: TimeInterval) {
+        self.start = start
+    }
+
+    func isComplete(at time: TimeInterval) -> Bool {
+        let elapsed = time - start
+        return elapsed >= 0.60 || (elapsed >= 0.20 &&
+            (quietDuration >= 0.06 || returnDuration >= 0.04))
+    }
+
+    func supportDuration(along direction: SIMD3<Double>, minimumRate: Double) -> TimeInterval {
+        // Use a continuous run, not several unrelated jitters added together.
+        var longest = 0.0
+        var current = 0.0
+        for sample in samples {
+            let projectedRate = simd_dot(sample.rotation, direction)
+            if projectedRate >= minimumRate * 0.75 {
+                current += sample.duration
+                longest = max(longest, current)
+            } else {
+                current = 0
+            }
+        }
+        return longest
+    }
 
     mutating func add(_ rotation: SIMD3<Double>, dt: TimeInterval) {
+        samples.append((rotation, dt))
+        let speed = simd_length(rotation)
+        quietDuration = speed < 0.4 ? quietDuration + dt : 0
+        // Sustained reversal ends the outward stroke before its rebound can
+        // cancel the displacement. Sideways rotation continues the capture.
+        let returning = peakAngle >= 0.07 &&
+            simd_dot(rotation, peakDisplacement) < -0.4 * speed * peakAngle
+        returnDuration = returning ? returnDuration + dt : 0
         displacement += rotation * dt
         let angle = simd_length(displacement)
         // Keep the first outward excursion rather than the return/rebound sign.
-        if angle > peakAngle {
+        if angle > peakAngle, !returning {
+            // A strong return stroke must not overwrite a weaker down stroke
+            // and reverse its label into an up flick.
             peakAngle = angle
             peakDisplacement = displacement
         }
         peakRate = max(peakRate, simd_length(rotation))
     }
+}
+
+
+/// Versioned persistence lets notification scenes and recreated app views use
+/// only a fully trained and verified calibration. Neutral pose is never saved.
+private enum GestureCalibrationStore {
+    private static let key = "flickmoji.gestureCalibration.v2"
+
+    private struct Entry: Codable {
+        let gesture: String
+        let x: Double
+        let y: Double
+        let z: Double
+        let angle: Double
+        let peakRate: Double
+    }
+
+    static func save(_ profiles: [NavigationGesture: GestureProfile]) {
+        let entries = profiles.map { gesture, profile in
+            Entry(gesture: gesture.rawValue, x: profile.direction.x,
+                  y: profile.direction.y, z: profile.direction.z,
+                  angle: profile.angle, peakRate: profile.peakRate)
+        }
+        guard let data = try? JSONEncoder().encode(entries) else { return }
+        UserDefaults.standard.set(data, forKey: key)
+    }
+
+    static func load() -> [NavigationGesture: GestureProfile] {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let entries = try? JSONDecoder().decode([Entry].self, from: data),
+              entries.count == 3 else { return [:] }
+        var profiles: [NavigationGesture: GestureProfile] = [:]
+        for entry in entries {
+            guard let gesture = NavigationGesture(rawValue: entry.gesture), gesture != .back,
+                  entry.x.isFinite, entry.y.isFinite, entry.z.isFinite,
+                  entry.angle.isFinite, entry.angle > 0,
+                  entry.peakRate.isFinite, entry.peakRate > 0 else { return [:] }
+            let direction = SIMD3(entry.x, entry.y, entry.z)
+            guard simd_length(direction) > 0.9, simd_length(direction) < 1.1,
+                  profiles[gesture] == nil else { return [:] }
+            profiles[gesture] = GestureProfile(direction: simd_normalize(direction),
+                                               angle: entry.angle, peakRate: entry.peakRate)
+        }
+        return profiles
+    }
+
 }

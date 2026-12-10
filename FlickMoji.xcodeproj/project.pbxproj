@@ -8,13 +8,21 @@
 
 /* Begin PBXBuildFile section */
 		A7775EA5309BDCFE00594AA1 /* FlickMoji Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A7775EA4309BDCFE00594AA1 /* FlickMoji Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		D10000000000000000000001 /* FlickMoji Watch App/Views/DemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000001 /* FlickMoji Watch App/Views/DemoView.swift */; };
-		D10000000000000000000002 /* FlickMoji Watch App/Models/EmojiSelectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000002 /* FlickMoji Watch App/Models/EmojiSelectionModel.swift */; };
-		D10000000000000000000003 /* FlickMoji Watch App/Models/WristGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000003 /* FlickMoji Watch App/Models/WristGesture.swift */; };
-		D10000000000000000000004 /* FlickMoji Watch App/Input/GestureInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000004 /* FlickMoji Watch App/Input/GestureInput.swift */; };
 		D10000000000000000000005 /* FlickMoji Watch App/Views/LiveGestureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000005 /* FlickMoji Watch App/Views/LiveGestureView.swift */; };
 		D10000000000000000000006 /* FlickMoji Watch App/Input/MotionGestureInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000006 /* FlickMoji Watch App/Input/MotionGestureInput.swift */; };
 		D10000000000000000000007 /* FlickMoji Watch App/Models/GestureNavigationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000007 /* FlickMoji Watch App/Models/GestureNavigationModel.swift */; };
+		D10000000000000000000008 /* FlickMoji Watch App/Notifications/NotificationDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000008 /* FlickMoji Watch App/Notifications/NotificationDemoView.swift */; };
+		D10000000000000000000009 /* FlickMoji Watch App/Notifications/ReactionNotificationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000009 /* FlickMoji Watch App/Notifications/ReactionNotificationController.swift */; };
+		D1000000000000000000000A /* FlickMoji Watch App/Notifications/NotificationCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2000000000000000000000A /* FlickMoji Watch App/Notifications/NotificationCoordinator.swift */; };
+		D1000000000000000000000B /* Shared/DemoMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2000000000000000000000B /* Shared/DemoMessage.swift */; };
+		D1000000000000000000000C /* Shared/CompanionConnectivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2000000000000000000000C /* Shared/CompanionConnectivity.swift */; };
+		D1000000000000000000000D /* Shared/DemoMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2000000000000000000000B /* Shared/DemoMessage.swift */; };
+		D1000000000000000000000E /* Shared/CompanionConnectivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2000000000000000000000C /* Shared/CompanionConnectivity.swift */; };
+		D1000000000000000000000F /* FlickMoji Phone App/FlickMojiPhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2000000000000000000000D /* FlickMoji Phone App/FlickMojiPhoneApp.swift */; };
+		D10000000000000000000010 /* FlickMoji Phone App/CompanionControllerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2000000000000000000000E /* FlickMoji Phone App/CompanionControllerView.swift */; };
+		D10000000000000000000011 /* Shared/FlickMojiStyle.swift */ = {isa = PBXBuildFile; fileRef = D2000000000000000000000F; };
+		D10000000000000000000012 /* Shared/FlickMojiStyle.swift */ = {isa = PBXBuildFile; fileRef = D2000000000000000000000F; };
+		D10000000000000000000013 /* FlickMoji Phone App/Assets.xcassets */ = {isa = PBXBuildFile; fileRef = D20000000000000000000010; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,25 +52,29 @@
 /* Begin PBXFileReference section */
 		A7775E9E309BDCFE00594AA1 /* FlickMoji.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FlickMoji.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7775EA4309BDCFE00594AA1 /* FlickMoji Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "FlickMoji Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		D20000000000000000000001 /* FlickMoji Watch App/Views/DemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Watch App/Views/DemoView.swift"; sourceTree = SOURCE_ROOT; };
-		D20000000000000000000002 /* FlickMoji Watch App/Models/EmojiSelectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Watch App/Models/EmojiSelectionModel.swift"; sourceTree = SOURCE_ROOT; };
-		D20000000000000000000003 /* FlickMoji Watch App/Models/WristGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Watch App/Models/WristGesture.swift"; sourceTree = SOURCE_ROOT; };
-		D20000000000000000000004 /* FlickMoji Watch App/Input/GestureInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Watch App/Input/GestureInput.swift"; sourceTree = SOURCE_ROOT; };
 		D20000000000000000000005 /* FlickMoji Watch App/Views/LiveGestureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Watch App/Views/LiveGestureView.swift"; sourceTree = SOURCE_ROOT; };
 		D20000000000000000000006 /* FlickMoji Watch App/Input/MotionGestureInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Watch App/Input/MotionGestureInput.swift"; sourceTree = SOURCE_ROOT; };
 		D20000000000000000000007 /* FlickMoji Watch App/Models/GestureNavigationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Watch App/Models/GestureNavigationModel.swift"; sourceTree = SOURCE_ROOT; };
+		D20000000000000000000008 /* FlickMoji Watch App/Notifications/NotificationDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Watch App/Notifications/NotificationDemoView.swift"; sourceTree = SOURCE_ROOT; };
+		D20000000000000000000009 /* FlickMoji Watch App/Notifications/ReactionNotificationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Watch App/Notifications/ReactionNotificationController.swift"; sourceTree = SOURCE_ROOT; };
+		D2000000000000000000000A /* FlickMoji Watch App/Notifications/NotificationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Watch App/Notifications/NotificationCoordinator.swift"; sourceTree = SOURCE_ROOT; };
+		D2000000000000000000000B /* Shared/DemoMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/DemoMessage.swift; sourceTree = SOURCE_ROOT; };
+		D2000000000000000000000C /* Shared/CompanionConnectivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/CompanionConnectivity.swift; sourceTree = SOURCE_ROOT; };
+		D2000000000000000000000D /* FlickMoji Phone App/FlickMojiPhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Phone App/FlickMojiPhoneApp.swift"; sourceTree = SOURCE_ROOT; };
+		D2000000000000000000000E /* FlickMoji Phone App/CompanionControllerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlickMoji Phone App/CompanionControllerView.swift"; sourceTree = SOURCE_ROOT; };
+		D2000000000000000000000F /* Shared/FlickMojiStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/FlickMojiStyle.swift"; sourceTree = SOURCE_ROOT; };
+		D20000000000000000000010 /* FlickMoji Phone App/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "FlickMoji Phone App/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		D30000000000000000000001 /* Exceptions for "FlickMoji Watch App" folder in "FlickMoji Watch App" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Models/GestureNavigationModel.swift,
-				Input/GestureInput.swift,
 				Input/MotionGestureInput.swift,
-				Models/EmojiSelectionModel.swift,
-				Models/WristGesture.swift,
-				Views/DemoView.swift,
+				Models/GestureNavigationModel.swift,
+				Notifications/NotificationCoordinator.swift,
+				Notifications/NotificationDemoView.swift,
+				Notifications/ReactionNotificationController.swift,
 				Views/LiveGestureView.swift,
 			);
 			target = A7775EA3309BDCFE00594AA1 /* FlickMoji Watch App */;
@@ -88,6 +100,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D50000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -95,7 +114,8 @@
 			isa = PBXGroup;
 			children = (
 				A7775EA8309BDCFE00594AA1 /* FlickMoji Watch App */,
-				D40000000000000000000001 /* Milestone 1 Sources */,
+				D40000000000000000000002 /* Companion & Shared */,
+				D40000000000000000000001 /* Watch Sources */,
 				A7775E9F309BDCFE00594AA1 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -109,18 +129,30 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		D40000000000000000000001 /* Milestone 1 Sources */ = {
+		D40000000000000000000001 /* Watch Sources */ = {
 			isa = PBXGroup;
 			children = (
-				D20000000000000000000001 /* FlickMoji Watch App/Views/DemoView.swift */,
-				D20000000000000000000002 /* FlickMoji Watch App/Models/EmojiSelectionModel.swift */,
-				D20000000000000000000003 /* FlickMoji Watch App/Models/WristGesture.swift */,
-				D20000000000000000000004 /* FlickMoji Watch App/Input/GestureInput.swift */,
+				D2000000000000000000000A /* FlickMoji Watch App/Notifications/NotificationCoordinator.swift */,
+				D20000000000000000000009 /* FlickMoji Watch App/Notifications/ReactionNotificationController.swift */,
+				D20000000000000000000008 /* FlickMoji Watch App/Notifications/NotificationDemoView.swift */,
 				D20000000000000000000007 /* FlickMoji Watch App/Models/GestureNavigationModel.swift */,
 				D20000000000000000000006 /* FlickMoji Watch App/Input/MotionGestureInput.swift */,
 				D20000000000000000000005 /* FlickMoji Watch App/Views/LiveGestureView.swift */,
 			);
-			name = "Milestone 1 Sources";
+			name = "Watch Sources";
+			sourceTree = "<group>";
+		};
+		D40000000000000000000002 /* Companion & Shared */ = {
+			isa = PBXGroup;
+			children = (
+				D2000000000000000000000B /* Shared/DemoMessage.swift */,
+				D2000000000000000000000F /* Shared/FlickMojiStyle.swift */,
+				D20000000000000000000010 /* FlickMoji Phone App/Assets.xcassets */,
+				D2000000000000000000000C /* Shared/CompanionConnectivity.swift */,
+				D2000000000000000000000D /* FlickMoji Phone App/FlickMojiPhoneApp.swift */,
+				D2000000000000000000000E /* FlickMoji Phone App/CompanionControllerView.swift */,
+			);
+			name = "Companion & Shared";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -130,6 +162,8 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A7775EB5309BDD0000594AA1 /* Build configuration list for PBXNativeTarget "FlickMoji" */;
 			buildPhases = (
+				D50000000000000000000001 /* Sources */,
+				D50000000000000000000002 /* Frameworks */,
 				A7775E9C309BDCFE00594AA1 /* Resources */,
 				A7775EB4309BDD0000594AA1 /* Embed Watch Content */,
 			);
@@ -143,7 +177,7 @@
 			);
 			productName = FlickMoji;
 			productReference = A7775E9E309BDCFE00594AA1 /* FlickMoji.app */;
-			productType = "com.apple.product-type.application.watchapp2-container";
+			productType = "com.apple.product-type.application";
 		};
 		A7775EA3309BDCFE00594AA1 /* FlickMoji Watch App */ = {
 			isa = PBXNativeTarget;
@@ -210,6 +244,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D10000000000000000000013 /* Phone Assets */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -227,13 +262,27 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D10000000000000000000001 /* FlickMoji Watch App/Views/DemoView.swift in Sources */,
-				D10000000000000000000002 /* FlickMoji Watch App/Models/EmojiSelectionModel.swift in Sources */,
-				D10000000000000000000003 /* FlickMoji Watch App/Models/WristGesture.swift in Sources */,
-				D10000000000000000000004 /* FlickMoji Watch App/Input/GestureInput.swift in Sources */,
+				D1000000000000000000000B /* Shared/DemoMessage.swift in Sources */,
+				D10000000000000000000011 /* Watch style */,
+				D1000000000000000000000C /* Shared/CompanionConnectivity.swift in Sources */,
+				D1000000000000000000000A /* FlickMoji Watch App/Notifications/NotificationCoordinator.swift in Sources */,
+				D10000000000000000000009 /* FlickMoji Watch App/Notifications/ReactionNotificationController.swift in Sources */,
+				D10000000000000000000008 /* FlickMoji Watch App/Notifications/NotificationDemoView.swift in Sources */,
 				D10000000000000000000007 /* FlickMoji Watch App/Models/GestureNavigationModel.swift in Sources */,
 				D10000000000000000000006 /* FlickMoji Watch App/Input/MotionGestureInput.swift in Sources */,
 				D10000000000000000000005 /* FlickMoji Watch App/Views/LiveGestureView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D50000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D1000000000000000000000D /* Shared/DemoMessage.swift in Sources */,
+				D10000000000000000000012 /* Phone style */,
+				D1000000000000000000000E /* Shared/CompanionConnectivity.swift in Sources */,
+				D1000000000000000000000F /* FlickMoji Phone App/FlickMojiPhoneApp.swift in Sources */,
+				D10000000000000000000010 /* FlickMoji Phone App/CompanionControllerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -377,7 +426,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = FlickMoji;
 				INFOPLIST_KEY_NSMotionUsageDescription = "FlickMoji uses watch motion to recognize wrist flicks and select emojis.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				INFOPLIST_KEY_WKWatchOnly = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.priyansh.FlickMoji;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -411,7 +461,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = FlickMoji;
 				INFOPLIST_KEY_NSMotionUsageDescription = "FlickMoji uses watch motion to recognize wrist flicks and select emojis.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				INFOPLIST_KEY_WKWatchOnly = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.priyansh.FlickMoji;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -436,36 +487,50 @@
 		A7775EB6309BDD0000594AA1 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = H294M7M778;
+				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = FlickMoji;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.priyansh.FlickMoji;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
 		A7775EB7309BDD0000594AA1 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = H294M7M778;
+				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = FlickMoji;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.priyansh.FlickMoji;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
