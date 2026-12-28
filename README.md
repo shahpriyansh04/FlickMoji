@@ -41,6 +41,25 @@ The watch checks notification permission and rejects requests more than 15 minut
 
 **React** opens the picker for that specific message. **Reply** accepts text through watchOS. Both paths save a timestamped response, dismiss the delivered notification, and use the original ID to update the corresponding phone activity entry. The apps keep recent history in `UserDefaults`, with up to 20 responses per device and 20 outgoing messages on the phone. A local outbox holds payloads generated before the connectivity session activates. The exchange runs between the paired FlickMoji apps and requires no messaging account or backend. [Companion setup and delivery details](docs/COMPANION_SETUP.md)
 
+## Tech stack and why
+
+| Technology | What it does here | Why it fits |
+|---|---|---|
+| **SwiftUI** | Watch and iPhone screens | One interface framework for both devices, so colours, message types and connectivity code are shared |
+| **Core Motion** | Rotation, gravity and acceleration | Apple already combines the raw sensors, so gravity is separated from the wearer's movement |
+| **Watch Connectivity** | Messages between watch and phone | Works directly between paired devices, without an account or a server |
+| **User Notifications** | Opens the picker from a message | A reaction starts where the message arrives |
+| **UserDefaults** | Gesture profiles and recent replies | The data is small and stays on the device, so a database would add nothing |
+| **No third-party packages** | | Everything needed is in Apple's frameworks, and the project opens in Xcode without setup |
+
+### Decisions worth explaining
+
+- **Learned directions instead of a trained model.** Two examples per gesture are too few to train a network, but enough to learn a direction, distance and speed. The result can also be read and adjusted.
+- **Personal calibration.** People flick with different strength and wear the watch differently, so fixed thresholds would suit only some of them.
+- **Reject when unsure.** A wrong emoji sent to a friend is worse than repeating a flick. A close call is ignored.
+- **Twist twice to send.** The first twist selects and the second confirms, so one stray movement can't send a reaction.
+- **Two delivery paths.** The immediate message is fast but needs the watch in reach. The queued copy arrives later if it isn't. A shared ID prevents a second notification.
+
 ## Where to find the code
 
 - **Phone interface** — connection status, message and delay selection, recent activity, and received replies. [CompanionControllerView.swift](FlickMoji%20Phone%20App/CompanionControllerView.swift)
