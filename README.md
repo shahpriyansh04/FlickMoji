@@ -2,6 +2,8 @@
 
 FlickMoji is an Apple Watch and iPhone project that explores whether you can choose and confirm an emoji using only the wrist wearing the watch. We built a SwiftUI picker that recognizes wrist flicks and forearm twists, and an iPhone companion that sends messages and displays the watch’s replies.
 
+`Swift` `SwiftUI` `Core Motion` `watchOS`
+
 For example, tap **Lunch plans** on the iPhone to send “Want to grab pizza for lunch?” Open **React** on the watch and 🍕 is the first suggestion. Twist once to select it, return your wrist to its starting position, then twist again to confirm. The iPhone shows the reaction alongside the original message.
 
 ## Run it on paired devices
